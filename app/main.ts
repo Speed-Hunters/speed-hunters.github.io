@@ -123,7 +123,7 @@ async function start(profile:Profile){
   if(code==='KeyF'){perf.hidden=!perf.hidden;return}
   if(code==='KeyH'){document.body.classList.toggle('clean');return}
   if(code==='KeyM'){toggleAudio();return}
-  if(!muted&&['KeyW','ArrowUp','KeyB','ShiftLeft','Escape'].includes(code)){fx??=motor();fx.resume()}
+  if(!muted&&['KeyW','ArrowUp','KeyA','ArrowLeft','KeyD','ArrowRight','KeyS','ArrowDown','Space','KeyB','ShiftLeft','ShiftRight','Escape'].includes(code)){fx??=motor();fx.resume()}
   if(code==='Escape'&&started)pause(!paused)
   if(paused)return
   if(code==='KeyR'&&started&&!event.stats.down){event.endDrift(true);reset(state.index);camRot.copy(body.rotation());dirty=true}
@@ -154,7 +154,7 @@ async function start(profile:Profile){
    if(!countdown)countdown=now+3200
    const remaining=Math.ceil((countdown-now)/1000)
    if(remaining>0){
-    overlay.innerHTML=Math.min(3,remaining)+'<small>Hold '+(touchMode?'GAS':'W')+' to accelerate</small>'
+    overlay.innerHTML=Math.min(3,remaining)+'<small>Auto acceleration • '+(touchMode?'Steer ◀ ▶ / Brake':'A D steer / S brake')+'</small>'
     if(!dirty&&!reef)return
    }else{started=true;overlay.innerHTML=''}
   }else if(!dirty)sampleFrame(interval)
@@ -162,7 +162,7 @@ async function start(profile:Profile){
   if(!started)camera.fov=49
   if(started)acc+=elapsed
   while(acc>=dt&&!stats.done){
-   const gas=held('KeyS','ArrowDown')?-1:held('KeyW','ArrowUp')
+   const gas=held('KeyS','ArrowDown')?-1:1
    event.tick(gas,held('KeyA','ArrowLeft')-held('KeyD','ArrowRight'),!!held('Space'),!!held('ShiftLeft','ShiftRight'),tap)
    tap=false
    wrong=stats.wrong?wrong+dt:0
@@ -175,7 +175,7 @@ async function start(profile:Profile){
     const dx=police.p.x-at.x,dz=police.p.z-at.z,d=Math.hypot(dx,dz)
     if(d<dist){dist=d;pan=(dx*(1-2*rot.y**2)-dz*2*rot.y*rot.w)/Math.max(4,d)}
    }
-   fx.update(state.speed,!!held('KeyW','ArrowUp')&&!state.braking,stats.boost,stats.chain>0,dist,pan,stats.impacts+stats.losses+stats.kos,selected)
+   fx.update(state.speed,!held('KeyS','ArrowDown')&&!state.braking,stats.boost,stats.chain>0,dist,pan,stats.impacts+stats.losses+stats.kos,selected)
   }else fx?.quiet()
   draw(event)
   const driftLabel=el('drift')
