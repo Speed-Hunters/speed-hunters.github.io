@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.sim/
+*.zip
+*.log
+.env
+.env.*
+.DS_Store
