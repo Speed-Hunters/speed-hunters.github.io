@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Speed Hunters • Race Setup</title><link rel="stylesheet" href="/style.css"></head>
 <body class="setup">
 <div id="menu">
- <div class="mast"><div class="logo"><i></i>SPEED <span>HUNTERS</span></div><div><span class="format">2 LAPS &nbsp; · &nbsp; 8 DRIVERS</span> <label for="quality">Graphics</label> <select id="quality" aria-label="Graphics quality"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div></div>
+ <div class="mast"><div class="logo"><i></i>SPEED <span>HUNTERS</span></div><div><span class="format">2 LAPS &nbsp; · &nbsp; 8 DRIVERS</span> <label for="quality">Graphics</label> <select id="quality" aria-label="Graphics quality"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select><button class="expand" aria-label="Enter fullscreen"></button></div></div>
  <div id="studio">
   <div id="showroom" aria-label="3D car preview"></div>
   <div id="carInfo">
@@ -22,6 +22,8 @@
 <div id="drift"></div><footer><div id="earn"></div><div class="roadmeter"><div id="roadfill"></div></div><div id="meter"><em id="gear">1</em><strong id="speed">000</strong><small>KM/H</small></div><div id="bars"></div><div class="nitro"><div id="charge"></div></div><label id="boost">×1 BOOST ∞</label></footer>
 <div id="heat"></div><div id="feed"></div><div id="threat"></div>
 
+<button class="expand" id="raceScreen" aria-label="Enter fullscreen"></button>
+<div id="screenStatus" role="status"></div>
 <div id="pad">
  <div id="tools"><button data-action="Escape" id="pause">Pause</button><button data-action="KeyR">Reset</button><button data-action="Enter">Menu</button></div>
  <div id="steer"><button data-code="KeyA" aria-label="Steer left">◀</button><button data-code="KeyD" aria-label="Steer right">▶</button></div>

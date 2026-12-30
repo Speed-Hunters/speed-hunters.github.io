@@ -1,6 +1,6 @@
 import {bindTouch,touchMode} from './touch'
 import type {Profile} from './quality'
-import {route,night,ambient,daylight,tunnelStart,tunnelEnd} from './routes'
+import {route,reef,night,ambient,daylight,tunnelStart,tunnelEnd} from './routes'
 import {makeLens} from './lens'
 import {motor} from './audio'
 import {harbourProbe,tyreEffects} from './weather'
@@ -34,6 +34,7 @@ async function start(profile:Profile){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(59,1,.12,1650)
  const sun=await landscape(scene)
  if(profile.shadows)sun.shadow.mapSize.setScalar(profile.shadows)
+ const swim=reef?(await import('./ocean')).ocean(scene):null
  const probe=harbourProbe(renderer,scene)
  const effects=tyreEffects(scene),film=makeLens(renderer,profile.samples)
  const garage:ReturnType<typeof makeCar>[]=[]
@@ -65,8 +66,10 @@ async function start(profile:Profile){
   dirty=true
  }
  function resize(){
-  renderer.setSize(innerWidth,innerHeight)
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
+  const sideways=touchMode&&matchMedia('(orientation:portrait)').matches
+  const width=sideways?innerHeight:innerWidth,height=sideways?innerWidth:innerHeight
+  renderer.setSize(width,height)
+  camera.aspect=width/height;camera.updateProjectionMatrix()
  }
  resize();window.addEventListener('resize',resize)
  el('distance').textContent=(length/1000).toFixed(2)+' KM'
@@ -145,13 +148,14 @@ async function start(profile:Profile){
   const interval=now-previous;previous=now
   const elapsed=Math.min(interval/1000,.1)
   const {stats}=event
-  if(paused||(stats.done&&!dirty))return
+  if(paused){if(dirty){film(scene,camera,state.speed,scale);dirty=false}return}
+  if(stats.done&&!dirty)return
   if(!started){
-   if(dirty)countdown=now+3200
+   if(!countdown)countdown=now+3200
    const remaining=Math.ceil((countdown-now)/1000)
    if(remaining>0){
     overlay.innerHTML=Math.min(3,remaining)+'<small>Hold '+(touchMode?'GAS':'W')+' to accelerate</small>'
-    if(!dirty)return
+    if(!dirty&&!reef)return
    }else{started=true;overlay.innerHTML=''}
   }else if(!dirty)sampleFrame(interval)
   dirty=false
@@ -242,7 +246,8 @@ async function start(profile:Profile){
   const tunnel=state.index>=tunnelStart&&state.index<=tunnelEnd
   sun.intensity=tunnel?.15:daylight
   scene.environmentIntensity=tunnel?.21:ambient
-  effects(coupe,state.speed,stats.ms,stats.chain>0?state.drift:0,tunnel||night,stats.down||Number(state.air))
+  effects(coupe,state.speed,stats.ms,stats.chain>0?state.drift:0,tunnel||night||reef,stats.down||Number(state.air))
+  swim?.(stats.ms,state.index)
   film(scene,camera,state.speed,scale)
  }
  document.body.classList.remove('setup')

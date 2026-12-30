@@ -1,3 +1,4 @@
+import './screen'
 import {touchMode} from './touch'
 import {settings} from './quality'
 import * as T from 'three'
@@ -7,7 +8,7 @@ import {fleet} from './specs'
 import {makeCar} from './car'
 
 const el=(id:string)=>document.getElementById(id)!
-if(touchMode)el('guidance').textContent='Touch controls • Landscape recommended'
+if(touchMode)el('guidance').textContent='Touch controls • Race in landscape'
 const query=new URLSearchParams(location.search)
 let track=Math.max(0,routes.findIndex(r=>r.key===query.get('map')))
 let car=fleet.findIndex((_,i)=>i===Number(query.get('car')))

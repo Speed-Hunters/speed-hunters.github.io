@@ -1,4 +1,4 @@
-import {skyway} from './routes'
+import {skyway,reef} from './routes'
 import {skyCourse} from './sky'
 import {desert,forest,night,daylight,ambient,route,tunnelStart,tunnelEnd} from './routes'
 import {promenade} from './trees'
@@ -25,14 +25,14 @@ export async function landscape(scene:T.Scene){
  sky.mapping=backdrop.mapping=T.EquirectangularReflectionMapping;scene.environment=sky;scene.background=backdrop
  scene.backgroundRotation.y=desert?1.54:forest?3.12:2.38;scene.environmentRotation.y=1.08;scene.backgroundIntensity=night?.019:desert?.57:forest?.46:.74;scene.environmentIntensity=ambient
  scene.fog=new T.FogExp2(night?0x202443:desert?0xe3ba91:forest?0x9eafb2:0xabbac6,forest?.0041:night?.0031:.0026)
- scene.add(new T.HemisphereLight(night?0xb1c9ff:0xddeaff,desert?0xe99a69:0xc1a58c,night?.84:1.02))
- const sun=new T.DirectionalLight(night?0xe6e6ff:desert?0xffd39a:0xffe6c4,daylight)
+ scene.add(new T.HemisphereLight(reef?0x95edff:night?0xb1c9ff:0xddeaff,desert?0xe99a69:0xc1a58c,night?.84:1.02))
+ const sun=new T.DirectionalLight(reef?0x99ecff:night?0xe6e6ff:desert?0xffd39a:0xffe6c4,daylight)
  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
  Object.assign(sun.shadow.camera,{left:-27,right:27,top:27,bottom:-27,near:.5,far:120})
  sun.shadow.normalBias=.024;sun.shadow.bias=-.00025
  scene.add(sun,sun.target)
  const meadow=new T.Mesh(new T.PlaneGeometry(3200,3200),new T.MeshStandardMaterial({color:forest?0x455431:desert?0xb38056:night?0x1b2231:0x294554,metalness:.06,roughness:.86}))
- meadow.rotation.x=-Math.PI/2;meadow.position.y=desert||forest?-.33:-2.4;meadow.receiveShadow=true;if(!skyway)scene.add(meadow)
+ meadow.rotation.x=-Math.PI/2;meadow.position.y=desert||forest?-.33:-2.4;meadow.receiveShadow=true;if(!skyway&&!reef)scene.add(meadow)
  // Build continuous indexed track ribbons with repeating road grain.
  const normals=track.map((_,i)=>side(i))
  function strip(l:number,r:number,y:number,col:number,kind=''){
@@ -60,6 +60,9 @@ export async function landscape(scene:T.Scene){
     ${night?`float toLamp=(mod(vMapUv.y/.675+4.,8.)-4.)*4.8;
     float pool=exp(-.014*(toLamp*toLamp+pow(abs(abs(x)-8.),2.)));
     diffuseColor.rgb*=vec3(1.0)+pool*vec3(1.68,1.45,1.12);`:''}
+    ${reef?`vec2 w=vMapUv*vec2(3.,1.8);
+    float rays=sin(w.x+.8*sin(w.y))+sin(w.y+w.x*.52+sin(w.x*.64));
+    diffuseColor.rgb*=vec3(.76,1.12,1.25)+vec3(.28,.64,.72)*pow(max(0.,1.-abs(rays)),5.);`:''}
     float lane=mod(x+2.1,4.2)-2.1;
     float path=abs(lane)-.88+.12*sin(vMapUv.y*1.31+x);
     float rubber=exp(-path*path*5.);
@@ -88,6 +91,11 @@ export async function landscape(scene:T.Scene){
    const a=track[i].clone().addScaledVector(normals[i],s*12.6),b=track[i+1].clone().addScaledVector(normals[i+1],s*12.6)
    const mid=a.clone().lerp(b,.5),yaw=Math.atan2(b.x-a.x,b.z-a.z)
    const span=a.distanceTo(b)+.06
+   if(reef){
+    prop(cube,mid.clone().setY(-.45),1.3,2.44,span,0x1d3945,yaw)
+    prop(light,mid.clone().setY(.78),1.33,.09,span,i%8===0?0xffad38:0x37fff4,yaw)
+    continue
+   }
    if(skyway){
     prop(cube,mid.clone().setY(-.49),.4,.95,span,0x283752,yaw)
     prop(cube,mid.clone().setY(.18),.4,.36,span,0x364556,yaw)
@@ -209,7 +217,7 @@ export async function landscape(scene:T.Scene){
    }
   }
  })
- if(!skyway&&!desert&&!forest)for(let i=0;i<(night?670:360);i++){
+ if(!skyway&&!reef&&!desert&&!forest)for(let i=0;i<(night?670:360);i++){
   const x=night?rand()*1390-245:rand()*850-310,z=night?rand()*1350-780:rand()*850-470,w=15+rand()*28,d=18+rand()*18
   if(cuts.some(c=>Math.abs(c.project({x,z}).lane)<54&&c.project({x,z}).t>0&&c.project({x,z}).t<1)||Math.hypot(x-63,z+97)<56||track.some(p=>(x-p.x)**2+(z-p.z)**2<(42+w*.5)**2)||!night&&z<0&&Math.abs(x+z*.19)<55-z*.15)continue
   const h=22+rand()**2*132
@@ -258,7 +266,7 @@ export async function landscape(scene:T.Scene){
  }
  // Graphic banners and trackside LED boards.
  const panels=desert?['RED MESA','SALT FLATS','GULCH']:forest?['PINE VALE','NORTH PASS','LAKE ROAD']:night?['NOVA CITY','DOWNTOWN','MIDTOWN']:['PORT  SOL','MARINA','BAY  ROAD']
- if(!skyway)panels.forEach((name,index)=>{
+ if(!skyway&&!reef)panels.forEach((name,index)=>{
   const tex=texture(1024,192,c=>{
    c.fillStyle=night?'#411c67':desert?'#84432d':'#175745';c.fillRect(0,0,1024,192)
    c.fillStyle=['#f4f4ef','#f4f4ef','#f4f4ef'][index]
@@ -279,7 +287,7 @@ export async function landscape(scene:T.Scene){
   }
  })
  // Layered, ridged backdrop beyond the outer expressway.
- for(let band=0;!skyway&&band<1;band++){
+ for(let band=0;!skyway&&!reef&&band<1;band++){
   const geo=new T.PlaneGeometry(3400,320,620,42)
   const pos=geo.attributes.position
   for(let i=0;i<pos.count;i++){

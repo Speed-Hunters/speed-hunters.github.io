@@ -9,6 +9,6 @@ for(const file of readdirSync('dist',{withFileTypes:true})){
 }
 writeFileSync('.nojekyll','')
 for(const file of readdirSync('assets')){
- if(/^(index|main)-[a-zA-Z0-9_-]{8}\.(js|css)$/.test(file)&&!assets.includes(file))unlinkSync(join('assets',file))
+ if(/^(index|main|ocean)-[a-zA-Z0-9_-]{8}\.(js|css)$/.test(file)&&!assets.includes(file))unlinkSync(join('assets',file))
 }
 

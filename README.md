@@ -1,6 +1,6 @@
 # Speed Hunters — Circuit Series
 
-Race seven rivals over two laps of any of five circuits. A short grid run leads to the timing stripe. Race time includes the grid run. Finish first to win. Your best race time for each circuit is stored locally in this browser.
+Race seven rivals over two laps of any of six circuits. A short grid run leads to the timing stripe. Race time includes the grid run. Finish first to win. Your best race time for each circuit is stored locally in this browser.
 
 ## Run
 
@@ -31,9 +31,11 @@ Select a car and click a map in Race Setup. Drag the car to rotate the preview. 
 - Nova City runs under streetlights between high-rises.
 - Skyfall is a 4.08 km airborne circuit with three ramps and continuous 1.4 m guardrails. Jumping over a rail and falling returns you to the track with three seconds of protection.
 
+- Blue Reef runs 4.47 km through a transparent underwater tunnel. Look for swimming whales and schools of fish above the glass.
+
 ## Touch controls
 
-Touchscreens show steering arrows on the left and Gas, Brake, Drift and Boost on the right. Hold buttons together to steer while accelerating. Boost supplies its own throttle. Pause, Reset and Menu are at the top. Landscape orientation is recommended. Add ?controls=touch to the site URL to test the controls on desktop.
+Touchscreens show steering arrows on the left and Gas, Brake, Drift and Boost on the right. Hold buttons together to steer while accelerating. Boost supplies its own throttle. Pause, Reset and Menu are at the top. Turn your phone sideways for racing. Portrait screens rotate the race layout automatically. Use the corner icon on the menu or during a race to enter and exit fullscreen. Native fullscreen and orientation lock depend on browser support. Add ?controls=touch to the site URL to test the controls on desktop.
 
 ## Port Sol Coast
 

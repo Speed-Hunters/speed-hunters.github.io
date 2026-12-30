@@ -83,7 +83,7 @@ article b{font-size:47px}
 #circuits span{color:inherit}
 #circuits path{stroke:currentColor;stroke-width:58;fill:none}
 
-body.setup > :not(#menu):not(script),body.setup:after{display:none!important}
+body.setup > :not(#menu):not(script):not(#screenStatus),body.setup:after{display:none!important}
 #menu{--hue:#5dd8ec;height:100dvh;min-height:470px;padding:4vh 5vw;display:flex;flex-direction:column;gap:2vh;background:radial-gradient(ellipse at 69% 32%,color-mix(in srgb,var(--hue) 24%,#192334),transparent 52%),linear-gradient(160deg,#151d29,#060910 80%);transition:background .3s;text-transform:uppercase}
 body.setup{overflow:auto;background:#060910}
 .mast,.launch,.eyebrow,.change{display:flex;align-items:center}
@@ -107,11 +107,11 @@ body.setup{overflow:auto;background:#060910}
 .change{gap:10px}
 .change button{width:clamp(39px,4vw,56px);height:clamp(30px,5vh,46px);padding:0 0 4px;line-height:1;border:1px solid #ffffff50;background:#ffffff09}
 .change button:hover{background:#ffffff25}
-#tracks{display:grid;grid-template-columns:repeat(5,1fr);gap:1vw}
-#tracks button{display:flex;align-items:center;text-align:left;gap:.7vw;padding:2vh .9vw;background:linear-gradient(118deg,#ffffff0d,#ffffff04);border:1px solid #ffffff26;text-transform:uppercase;font:italic 900 clamp(13px,1.55vw,27px) Arial}
+#tracks{display:grid;grid-template-columns:repeat(6,1fr);gap:1vw}
+#tracks button{display:flex;align-items:center;text-align:left;gap:.7vw;padding:2vh .9vw;background:linear-gradient(118deg,#ffffff0d,#ffffff04);border:1px solid #ffffff26;text-transform:uppercase;font:italic 900 clamp(11px,1.26vw,24px) Arial}
 #tracks button:hover{background:#ffffff16}
 #tracks button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 -3px var(--accent);background:color-mix(in srgb,var(--accent) 17%,#101926)}
-#tracks svg{width:min(4.6vw,9vh);flex-shrink:0}
+#tracks svg{width:min(3.8vw,9vh);flex-shrink:0}
 #tracks path{stroke:var(--accent);stroke-width:58;fill:none}
 .km{font:700 clamp(9px,.85vw,14px) Arial;color:#c0cde0;letter-spacing:1px;margin-top:.6vh}
 .launch{padding-top:1vh}
@@ -175,7 +175,7 @@ body.setup{overflow:auto;background:#060910}
 .touch #overlay small{font-size:12px;max-width:75vw}
 .touch.paused #pad>div:not(#tools),.touch.finished #pad>div:not(#tools),.touch.finished #tools button:not([data-action=Enter]){display:none}
 @media(max-width:580px){
- #tracks button:last-child{grid-column:1/-1;justify-content:center}
+
  #tracks button{padding:6px}
  #tracks svg{width:30px}
  .touch #pad{--size:clamp(50px,15vw,70px)}
@@ -223,4 +223,41 @@ body.setup{overflow:auto;background:#060910}
 @media(orientation:landscape) and (max-height:510px){
  .touch footer{zoom:.53;bottom:63px}
  .touch #earn,.touch .roadmeter{display:none}
+}
+
+@media(min-width:581px) and (max-width:800px){#tracks button{font-size:10px;padding-inline:5px}#tracks svg{width:3.3vw}}
+.expand,#tools #raceScreen{width:37px;height:36px;flex-shrink:0;padding:7px;border:1px solid #ffffff60;border-radius:6px;background:#091625ce;touch-action:manipulation}
+.expand path{fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round}
+.expand:hover{background:#435773}
+#raceScreen{position:absolute;bottom:2vh;right:3vw;z-index:10}
+#tools #raceScreen{position:static}
+#screenStatus:not(:empty){position:absolute;top:27%;left:50%;transform:translateX(-50%);width:min(76%,410px);font-size:14px;line-height:1.4;z-index:40;background:#091625ee;padding:12px 18px;text-align:center;border-bottom:2px solid #ffde28;pointer-events:none}
+@media(max-width:490px){.mast .format,.mast label{display:none}.mast>div+div{gap:5px}.mast .logo{font-size:clamp(14px,4.3vw,19px)}}
+@media(orientation:portrait){
+ html:has(.touch:not(.setup)){overflow:hidden}
+ body.touch:not(.setup){position:fixed;top:0;left:100%;width:100dvh;height:100dvw;transform-origin:0 0;transform:rotate(90deg)}
+ .touch:not(.setup) #pad{--size:clamp(50px,min(10vh,18vw),80px);--bottom:12px}
+ .touch #pad #tools{top:6px}
+ .touch #pad #steer{left:max(3vh,env(safe-area-inset-top))}
+ .touch #pad #pedals{right:max(3vh,env(safe-area-inset-bottom))}
+ .touch section{bottom:calc(clamp(50px,min(10vh,18vw),80px) + 20px);width:80px;left:max(3vh,env(safe-area-inset-top))}
+ .touch header,.touch aside{top:6px;scale:.56}
+ .touch header{left:max(2vh,env(safe-area-inset-top))}
+ .touch aside{right:max(2vh,env(safe-area-inset-bottom))}
+ .touch article{top:43px;left:max(2vh,env(safe-area-inset-top))}
+ .touch #heat{top:88px}
+ .touch #alert{top:19%;font-size:14px}
+ .touch #overlay small{max-width:75vh}
+ .touch footer{zoom:.55;bottom:64px}
+ .touch:not(.setup) #audio{bottom:7px}
+ .touch #earn,.touch .roadmeter{display:none}
+}
+@media(max-height:410px) and (orientation:landscape),(max-width:410px) and (orientation:portrait){
+ .touch #tools button{width:50px;font-size:9px}
+ .touch header{scale:.51}
+ .touch aside{scale:.55}
+}
+@media(max-height:630px) and (orientation:portrait),(max-width:630px) and (orientation:landscape){
+ .touch header{scale:.44}
+ .touch aside{scale:.46}
 }
