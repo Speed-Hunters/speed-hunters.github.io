@@ -14,7 +14,14 @@
  </div>
  <div class="eyebrow">02 &nbsp; SELECT MAP <span id="theme"></span></div>
  <div id="tracks"></div>
- <div class="launch"><div id="guidance">AUTO ACCEL &nbsp; / &nbsp; A D &nbsp; STEER &nbsp; / &nbsp; S &nbsp; BRAKE &nbsp; / &nbsp; SHIFT &nbsp; BOOST &nbsp; / &nbsp; SPACE &nbsp; DRIFT</div><button id="launch">START RACE &nbsp; ❯❯</button></div>
+ <div class="launch">
+  <div id="guidance">AUTO ACCEL &nbsp; / &nbsp; A D &nbsp; STEER &nbsp; / &nbsp; S &nbsp; BRAKE &nbsp; / &nbsp; SHIFT &nbsp; BOOST &nbsp; / &nbsp; SPACE &nbsp; DRIFT</div>
+  <div id="steerChoice" hidden>
+   <button type="button" data-steer="tap" aria-pressed="true" aria-label="Screen tap steering"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L3 12L9 18M15 6L21 12L15 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>TAP</span></button>
+   <button type="button" data-steer="gyro" aria-pressed="false" aria-label="Gyroscope tilt steering"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="2" transform="rotate(-18 12 12)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 9.5a9 9 0 0 1 2.2-4M20.5 14.5a9 9 0 0 1-2.2 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>GYRO</span></button>
+  </div>
+  <button id="launch">START RACE &nbsp; ❯❯</button>
+ </div>
 </div>
 <header><div class="logo"><i></i>SPEED <span>HUNTERS</span></div><div class="sub"><span id="place"></span> &nbsp; / &nbsp; <span id="distance"></span></div></header>
 <aside><div><span id="lap">1 / 2</span><b id="timer">0:00.000</b></div><div>TAKEDOWNS<b id="kos">0</b></div></aside>
@@ -25,9 +32,18 @@
 <button class="expand" id="raceScreen" aria-label="Enter fullscreen"></button>
 <div id="screenStatus" role="status"></div>
 <div id="pad">
- <div id="tools"><button data-action="Escape" id="pause">Pause</button><button data-action="KeyR">Reset</button><button data-action="Enter">Menu</button></div>
- <div id="steer"><button data-code="KeyA" aria-label="Steer left">◀</button><button data-code="KeyD" aria-label="Steer right">▶</button></div>
- <div id="pedals"><button data-code="Space">Drift</button><button data-code="ShiftLeft">Boost</button><button data-code="KeyS">Brake</button><button data-code="KeyW">Gas</button></div>
+ <div id="tapSteer">
+  <div id="tapLeft" aria-label="Steer left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div id="tapRight" aria-label="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+ </div>
+ <div id="tools">
+  <button data-action="Escape" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
+  <button data-action="KeyR" aria-label="Reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7M4 4v4.7h4.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button data-action="Enter" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L12 4L20 11V20H14.5V14.5H9.5V20H4Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg></button>
+  <button id="gyroBtn" hidden aria-label="Toggle gyro steering" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="2" transform="rotate(-18 12 12)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 9.5a9 9 0 0 1 2.2-4M20.5 14.5a9 9 0 0 1-2.2 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+ </div>
+ <button id="brakeBtn" aria-label="Drift on tap, brake and reverse on hold"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M18 6.5a8.5 8.5 0 0 1 2.8 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+ <button id="boostBtn" aria-label="Boost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z" fill="currentColor"/></svg></button>
 </div>
 <button id="audio">M   /   SOUND ON</button><main id="overlay">LOADING CIRCUIT</main>
 <script type="module" src="/menu.ts"></script></body></html>
