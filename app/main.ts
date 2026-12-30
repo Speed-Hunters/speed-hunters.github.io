@@ -13,10 +13,10 @@ import {landscape} from './world'
 import {makeCar} from './car'
 import {fleet} from './specs'
 const el=(id:string)=>document.getElementById(id)!
-const pauseSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.4" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4" fill="currentColor"/></svg>'
-const playSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.2c0-.9 1-1.4 1.8-.9l10.2 6.8c.7.4.7 1.4 0 1.8L9.3 19.7c-.8.5-1.8 0-1.8-.9V5.2Z" fill="currentColor"/></svg>'
-const soundOnSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.8L13.2 4.6v14.8l-5.4-4.6H4a1 1 0 0 1-1-1v-3.6a1 1 0 0 1 1-1Z" fill="currentColor"/><path d="M16.2 8.4a5.2 5.2 0 0 1 0 7.2M18.8 5.8a8.8 8.8 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
-const soundOffSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.8L13.2 4.6v14.8l-5.4-4.6H4a1 1 0 0 1-1-1v-3.6a1 1 0 0 1 1-1Z" fill="currentColor" opacity=".8"/><path d="M16.4 9.4l4.6 5.2M21 9.4l-4.6 5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
+const pauseSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>'
+const playSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.8 20 12 7 19.2V4.8Z"/></svg>'
+const soundOnSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.6L13 4.5v15l-5.4-4.7H4a1 1 0 0 1-1-1v-3.6a1 1 0 0 1 1-1Z" fill="currentColor"/><path d="M16.2 8.2a5.4 5.4 0 0 1 0 7.6M19 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>'
+const soundOffSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.6L13 4.5v15l-5.4-4.7H4a1 1 0 0 1-1-1v-3.6a1 1 0 0 1 1-1Z" fill="currentColor" opacity=".8"/><path d="M16.4 9.2l4.8 5.6M21.2 9.2l-4.8 5.6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>'
 async function start(profile:Profile){
  await R.init()
  let fx:ReturnType<typeof motor>|undefined,muted=false
