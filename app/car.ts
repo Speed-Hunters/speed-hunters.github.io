@@ -273,14 +273,86 @@ export function makeCar(id:number,color=fleet[id].color,civil=false,hero=false){
   })
   surface(coupe,black,32,3,(u,v)=>fascia(xPipe+.113*v*Math.cos(u*2*pi),-.208+.061*v*Math.sin(u*2*pi),.075))
   ribbon(head,.382*s,.396*s,x=>-.11,.009,.036)
-  const p=new V(s*.674,.041,nose+.036)
-  tube(coupe,head,.015,[new V(s*.364,.042,nose-.014),p,new V(s*.839,.092,nose+.168)])
-  glow(coupe,0xadcfff,p,.994,.36)
  }
- surface(coupe,paint,24,7,(u,v)=>{
-  const x=2*u-1
-  return new V(x*shoulder(nose),mix(-.31,cap(nose,x).y,v),curve(nose,x))
- })
+ // Front fascia: compound-curved bumper, cooling intakes, splitter, sculpted headlights, badge & hood vents.
+ function frontFascia(x:number,y:number,d=0){
+  const u=Math.abs(x),top=cap(nose,x).y
+  const t=T.MathUtils.clamp((top-y)/(top+.35),0,1)
+  const roll=smooth(u,.84,1)
+  const width=shoulder(nose)+mix(.014*Math.sin(pi*t),-.018*t**4,roll)
+  return new V(x*width,y,curve(nose,x)-(d-.024*smooth(-y,.04,.35))*(1-roll))
+ }
+ const frontBand=(mat:T.Material,x0:number,x1:number,lo:(x:number)=>number,hi:(x:number)=>number,d:number,nu=26,nv=4)=>{
+  surface(coupe,mat,nu,nv,(u,v)=>{
+   const x=mix(x0,x1,u),q=Math.abs(x)
+   return frontFascia(x,mix(lo(q),hi(q),v),d+.004*Math.sin(pi*v))
+  })
+ }
+ frontBand(paint,-1,1,()=>-.335,x=>cap(nose,x).y,0,hero?48:24,10)
+ // Front splitter lip and leading carbon trim.
+ frontBand(gun,-.98,.98,()=>-.354,()=>-.326,.044,hero?40:20,3)
+ frontBand(black,-.96,.96,()=>-.354,()=>-.340,.058,hero?36:18,2)
+ // Wide lower cooling intake + horizontal aero blade.
+ frontBand(gun,-.53,.53,()=>-.312,()=>-.160,.008,24,4)
+ frontBand(grille,-.49,.49,()=>-.302,()=>-.170,.013,22,4)
+ frontBand(gun,-.48,.48,()=>-.244,()=>-.228,.019,20,2)
+ // Upper center grille with per-class nose architecture.
+ frontBand(gun,-.40,.40,()=>-.140,()=>-.025,.008,22,4)
+ frontBand(grille,-.365,.365,()=>-.130,()=>-.035,.013,20,4)
+ if(classic||muscle){
+  for(const y of [-.100,-.064])frontBand(rim,-.355,.355,()=>y-.006,()=>y+.006,.019,20,2)
+ }else if(hyper||proto||trackCar){
+  frontBand(paint,-.065,.065,()=>-.155,()=>-.015,.019,8,4)
+ }else{
+  frontBand(gun,-.35,.35,()=>-.088,()=>-.072,.018,18,2)
+ }
+ // Center nose emblem.
+ const emblemPos=frontFascia(0,.042,.016)
+ const emblemRing=new T.Mesh(new T.SphereGeometry(1,14,10),rim)
+ emblemRing.position.copy(emblemPos);emblemRing.scale.set(.038,.022,.012);coupe.add(emblemRing)
+ const emblemCore=new T.Mesh(new T.SphereGeometry(1,12,8),black)
+ emblemCore.position.copy(emblemPos).add(new V(0,0,-.003));emblemCore.scale.set(.025,.014,.012);coupe.add(emblemCore)
+ for(const s of [-1,1]){
+  // Side brake-cooling air curtains + diagonal aero flics.
+  frontBand(gun,s*.57,s*.87,()=>-.295,q=>-.115+.035*(q-.57),.008,12,4)
+  frontBand(grille,s*.60,s*.84,()=>-.285,q=>-.125+.030*(q-.60),.013,10,4)
+  frontBand(gun,s*.59,s*.86,()=>-.212,()=>-.194,.022,10,2)
+  // Splitter vertical endplate winglets.
+  surface(coupe,black,4,3,(u,v)=>frontFascia(s*(.91+.02*u),mix(-.352,-.252,v),.046*(1-v*.5)))
+  // Sculpted headlight housing, dual projector lenses, and LED DRL blade.
+  frontBand(black,s*.45,s*.89,q=>-.018+.055*(q-.45),q=>.056+.045*(q-.45),.010,16,4)
+  frontBand(glass,s*.44,s*.90,q=>-.022+.055*(q-.44),q=>.062+.045*(q-.44),.015,16,4)
+  for(const hx of [.59,.75]){
+   const lp=frontFascia(s*hx,.022+.042*(hx-.59),.012)
+   const bezel=new T.Mesh(new T.SphereGeometry(1,12,8),rim)
+   bezel.position.copy(lp);bezel.scale.set(.034,.023,.014);bezel.rotation.y=-s*.22;coupe.add(bezel)
+   const bulb=new T.Mesh(new T.SphereGeometry(1,10,8),head)
+   bulb.position.copy(lp).add(new V(0,0,-.004));bulb.scale.set(.021,.015,.016);coupe.add(bulb)
+  }
+  tube(coupe,head,.010,[frontFascia(s*.45,-.012,.019),frontFascia(s*.66,.004,.019),frontFascia(s*.88,.048,.018)],14)
+  glow(coupe,0xadcfff,frontFascia(s*.67,.030,.048),.92,.32)
+  if(hero){
+   // Splitter support struts and hood shut lines.
+   surface(coupe,rim,2,2,(u,v)=>frontFascia(s*(.235+.012*u),mix(-.342,-.285,v),.036-.012*v))
+   tube(coupe,black,.004,Array.from({length:22},(_,i)=>{
+    const t=i/21
+    return cap(mix(-1.17,nose+.06,t),s*mix(.74,.43,t)).add(new V(0,.002,0))
+   }),20)
+  }
+ }
+ if(hero){
+  if(muscle||classic){
+   // Center power-dome hood intake.
+   surface(coupe,gun,16,8,(u,v)=>cap(mix(-1.76,-1.24,v),(u-.5)*.46).add(new V(0,.026*Math.sin(v*pi),.0)))
+   surface(coupe,black,12,3,(u,v)=>cap(mix(-1.76,-1.68,v),(u-.5)*.38).add(new V(0,.016,.0)))
+  }else{
+   for(const s of [-1,1])for(let j=0;j<3;j++){
+    const z0=-1.78+j*.125
+    surface(coupe,black,8,2,(u,v)=>cap(z0+.06*v,s*(.18+.22*u)).add(new V(0,.005+.008*v,0)))
+   }
+  }
+  if(trackCar||drift||rally)frontBand(caliper,.38,.47,()=>-.275,()=>-.242,.028,6,2)
+ }
  // Enamel inset and a fine pair of bright reflectors low on the bumper.
  for(const s of [-1,1]){
   ribbon(lenses,s*.758,s*.918,x=>-.128+.104*x**3,.021,.062)
