@@ -13,28 +13,17 @@ import {landscape} from './world'
 import {makeCar} from './car'
 import {fleet} from './specs'
 const el=(id:string)=>document.getElementById(id)!
-const pauseSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>'
-const playSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.8 20 12 7 19.2V4.8Z"/></svg>'
-const soundOnSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.6L13 4.5v15l-5.4-4.7H4a1 1 0 0 1-1-1v-3.6a1 1 0 0 1 1-1Z" fill="currentColor"/><path d="M16.2 8.2a5.4 5.4 0 0 1 0 7.6M19 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>'
-const soundOffSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.6L13 4.5v15l-5.4-4.7H4a1 1 0 0 1-1-1v-3.6a1 1 0 0 1 1-1Z" fill="currentColor" opacity=".8"/><path d="M16.4 9.2l4.8 5.6M21.2 9.2l-4.8 5.6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>'
 async function start(profile:Profile){
  await R.init()
  let fx:ReturnType<typeof motor>|undefined,muted=false
- function syncAudioIcon(){
-  const btn=el('audio')
-  if(touchMode){
-   btn.innerHTML=muted?soundOffSvg:soundOnSvg
-   btn.setAttribute('aria-label',muted?'Unmute sound':'Mute sound')
-  }else btn.textContent='M / '+(muted?'MUTED':'SOUND ON')
- }
  function toggleAudio(){
   muted=!muted
   if(muted)fx?.quiet()
   else {fx??=motor();fx.resume()}
-  syncAudioIcon()
+  el('audio').textContent=(touchMode?'':'M / ')+(muted?'MUTED':'SOUND ON')
  }
  el('audio').onclick=toggleAudio
- syncAudioIcon()
+ if(touchMode)el('audio').textContent='Sound on'
  const physics=createPhysics(),{car,state,body,reset}=physics
  let event=race(physics)
  const renderer=new T.WebGLRenderer({antialias:false})
@@ -122,14 +111,10 @@ async function start(profile:Profile){
  const pad=bindTouch(press)
  function pause(value:boolean){
   pad.clear()
-  const pauseBtn=el('pause')
-  if(touchMode){
-   pauseBtn.innerHTML=value?playSvg:pauseSvg
-   pauseBtn.setAttribute('aria-label',value?'Resume':'Pause')
-  }else pauseBtn.textContent=value?'Resume':'Pause'
+  el('pause').textContent=value?'Resume':'Pause'
   document.body.classList.toggle('paused',value)
   fx?.quiet();paused=value;keys.clear();tap=false
-  overlay.innerHTML=value?'PAUSED<small>'+(touchMode?'Tap Play to continue':'Esc to resume • Enter for menu')+'</small>':''
+  overlay.innerHTML=value?'PAUSED<small>'+(touchMode?'Tap Resume to continue':'Esc to resume • Enter for menu')+'</small>':''
  }
  pause(false)
  function press(code:string){
