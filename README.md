@@ -13,6 +13,14 @@ npm.cmd run dev -- --host 127.0.0.1
 
 Open the local address printed by Vite. Use Ctrl+C to stop. To test a production build, run npm.cmd run build then npm.cmd run preview.
 
+## Graphics
+
+Select Graphics in Race Setup. Auto adjusts 3D resolution during a race based on frame rate. Low reduces resolution and disables dynamic shadows and multisampling. Medium uses a 1024 px shadow map. High uses 2048 px shadows and up to 1.5 device pixels per CSS pixel. The browser remembers your choice.
+
+## GitHub Pages
+
+Play at https://speed-hunters.github.io/. Edit the files in app/. Run npm run pages before committing to rebuild the root index.html and assets for the existing main branch Pages site. Keep .nojekyll in the root. The dev server and preview use the app source and dist output respectively.
+
 ## Choose a circuit
 
 Select a car and click a map in Race Setup. Drag the car to rotate the preview. C cycles through the circuits. Click Start Race and hold W during the countdown. Press Enter during a race to return to the menu with the same selections. Press F while driving to check frame rate and render scale.
@@ -70,11 +78,11 @@ Each circuit hosts a two-lap arcade event. The player uses a 120 Hz Rapier rayca
 
 ## Asset licences
 
-- public/dusk.hdr — Qwantani Dusk 2 (Pure Sky), 2K HDR by Greg Zaal and Jarod Guest, Poly Haven, CC0. https://polyhaven.com/a/qwantani_dusk_2_puresky
-- public/cliff.jpg — Rock Face, 1K diffuse by Dario Barresi and Greg Zaal, Poly Haven, CC0. https://polyhaven.com/a/rock_face
-- public/harbor.hdr — Docklands 02, 2K HDR environment lighting from Poly Haven, CC0. https://polyhaven.com/a/docklands_02
-- public/worn.jpg and public/relief.jpg — Asphalt 02, 2K diffuse and 1K OpenGL normal maps from Poly Haven, CC0. https://polyhaven.com/a/asphalt_02
-- public/concrete.jpg — Concrete, 1K diffuse from Poly Haven, CC0. https://polyhaven.com/a/concrete
+- app/public/dusk.hdr — Qwantani Dusk 2 (Pure Sky), 2K HDR by Greg Zaal and Jarod Guest, Poly Haven, CC0. https://polyhaven.com/a/qwantani_dusk_2_puresky
+- app/public/cliff.jpg — Rock Face, 1K diffuse by Dario Barresi and Greg Zaal, Poly Haven, CC0. https://polyhaven.com/a/rock_face
+- app/public/harbor.hdr — Docklands 02, 2K HDR environment lighting from Poly Haven, CC0. https://polyhaven.com/a/docklands_02
+- app/public/worn.jpg and app/public/relief.jpg — Asphalt 02, 2K diffuse and 1K OpenGL normal maps from Poly Haven, CC0. https://polyhaven.com/a/asphalt_02
+- app/public/concrete.jpg — Concrete, 1K diffuse from Poly Haven, CC0. https://polyhaven.com/a/concrete
 - Poly Haven licence details https://polyhaven.com/license
 
 All vehicle and city geometry, signage, window patterns and effects are generated in code. Text uses system fonts. No external music, logos or vehicle designs are included.

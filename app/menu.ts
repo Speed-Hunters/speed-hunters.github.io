@@ -1,3 +1,4 @@
+import {settings} from './quality'
 import * as T from 'three'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {routes} from './catalogue'
@@ -11,8 +12,19 @@ let car=fleet.findIndex((_,i)=>i===Number(query.get('car')))
 if(car<0)car=0
 let loading=false
 const stage=el('showroom'),scene=new T.Scene(),camera=new T.PerspectiveCamera(31,1,.1,40)
+const quality=el('quality') as HTMLSelectElement
+try{
+ const saved=localStorage.getItem('speedHuntersGraphics')
+ if(saved&&Object.hasOwn(settings,saved))quality.value=saved
+}catch{}
+const profile=()=>settings[quality.value as keyof typeof settings]
+quality.onchange=()=>{
+ try{localStorage.setItem('speedHuntersGraphics',quality.value)}catch{}
+ renderer.setPixelRatio(Math.min(devicePixelRatio,profile().ratio))
+ paint()
+}
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
+renderer.setPixelRatio(Math.min(devicePixelRatio,profile().ratio))
 renderer.toneMapping=T.ACESFilmicToneMapping
 renderer.shadowMap.enabled=true
 stage.append(renderer.domElement)
@@ -99,7 +111,7 @@ async function launch(){
  window.removeEventListener('resize',paint)
  try{
   const {start}=await import('./main')
-  await start()
+  await start(profile())
   renderer.dispose();renderer.forceContextLoss()
   el('menu').remove()
   models.clear();scene.clear();scene.environment?.dispose()
@@ -112,7 +124,7 @@ async function launch(){
  }
 }
 function keys(e:KeyboardEvent){
- if(e.repeat||loading)return
+ if(e.repeat||loading||e.target===quality)return
  if(e.code==='Enter'&&e.target instanceof HTMLButtonElement)return
  if(e.code==='Enter')void launch()
  if(e.code==='KeyC')selectMap(track+1)

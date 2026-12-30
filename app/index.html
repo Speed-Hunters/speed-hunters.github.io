@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Speed Hunters • Race Setup</title><link rel="stylesheet" href="/style.css"></head>
+<body class="setup">
+<div id="menu">
+ <div class="mast"><div class="logo"><i></i>SPEED <span>HUNTERS</span></div><div><span class="format">2 LAPS &nbsp; · &nbsp; 8 DRIVERS</span> <label for="quality">Graphics</label> <select id="quality" aria-label="Graphics quality"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div></div>
+ <div id="studio">
+  <div id="showroom" aria-label="3D car preview"></div>
+  <div id="carInfo">
+   <div class="eyebrow">01 &nbsp; SELECT CAR <span id="count"></span></div>
+   <div id="model" aria-live="polite"></div>
+   <div id="category"></div>
+   <div id="ratings"></div>
+   <div class="change"><button id="prev" aria-label="Previous car">‹</button><button id="next" aria-label="Next car">›</button> Q / E</div>
+  </div>
+ </div>
+ <div class="eyebrow">02 &nbsp; SELECT MAP <span id="theme"></span></div>
+ <div id="tracks"></div>
+ <div class="launch"><div id="guidance">WASD &nbsp; DRIVE &nbsp; / &nbsp; SHIFT &nbsp; BOOST &nbsp; / &nbsp; SPACE &nbsp; DRIFT</div><button id="launch">START RACE &nbsp; ❯❯</button></div>
+</div>
+<header><div class="logo"><i></i>SPEED <span>HUNTERS</span></div><div class="sub"><span id="place"></span> &nbsp; / &nbsp; <span id="distance"></span></div></header>
+<aside><div><span id="lap">1 / 2</span><b id="timer">0:00.000</b></div><div>TAKEDOWNS<b id="kos">0</b></div></aside>
+<article><b id="position">8</b> / 8</article><div id="alert"></div><section><svg viewBox="-96 -705 1160 1220"><path id="route"/><circle cx="0" cy="-26" r="9" fill="white"/><polygon id="pin" points="0,-23 16,17 0,11 -16,17" fill="#ffdb29" stroke="#131924" stroke-width="5"/></svg></section>
+<div id="drift"></div><footer><div id="earn"></div><div class="roadmeter"><div id="roadfill"></div></div><div id="meter"><em id="gear">1</em><strong id="speed">000</strong><small>KM/H</small></div><div id="bars"></div><div class="nitro"><div id="charge"></div></div><label id="boost">×1 BOOST ∞</label></footer>
+<div id="heat"></div><div id="feed"></div><div id="threat"></div>
+
+<button id="audio">M   /   SOUND ON</button><main id="overlay">LOADING CIRCUIT</main>
+<script type="module" src="/menu.ts"></script></body></html>

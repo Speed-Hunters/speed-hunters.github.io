@@ -141,3 +141,9 @@ body.setup{overflow:auto;background:#060910}
 
 .logo{white-space:nowrap}.logo span{margin-left:.21em}
 @media(max-width:580px){#menu .logo{font-size:clamp(16px,4.6vw,23px)}.mast>div+div{max-width:85px}}
+.mast>div+div{display:flex;align-items:center;gap:10px;max-width:none}
+.mast .format{color:#a7b7cd;margin-right:16px}
+.mast label{margin:0;color:#dce5f2;font-size:11px;letter-spacing:1.2px}
+#quality{color:#ffde28;border:1px solid #ffffff45;background:#111b28;padding:8px;font:bold 12px Arial;text-transform:uppercase;cursor:pointer}
+@media(max-width:740px){.mast .format{display:none}}
+@media(max-width:440px){.mast label{display:none}#quality{font-size:11px;padding:6px}}

@@ -1,3 +1,4 @@
+import type {Profile} from './quality'
 import {route,night,ambient,daylight,tunnelStart,tunnelEnd} from './routes'
 import {makeLens} from './lens'
 import {motor} from './audio'
@@ -11,7 +12,7 @@ import {landscape} from './world'
 import {makeCar} from './car'
 import {fleet} from './specs'
 const el=(id:string)=>document.getElementById(id)!
-async function start(){
+async function start(profile:Profile){
  await R.init()
  let fx:ReturnType<typeof motor>|undefined,muted=false
  function toggleAudio(){
@@ -23,15 +24,16 @@ async function start(){
  el('audio').onclick=toggleAudio
  const physics=createPhysics(),{car,state,body,reset}=physics
  let event=race(physics)
- const renderer=new T.WebGLRenderer({antialias:true})
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.25))
- renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.shadowMap.enabled=true
+ const renderer=new T.WebGLRenderer({antialias:false})
+ renderer.setPixelRatio(Math.min(devicePixelRatio,profile.ratio))
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.shadowMap.enabled=profile.shadows>0
  renderer.shadowMap.type=T.PCFSoftShadowMap
  document.body.append(renderer.domElement)
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(59,1,.12,1650)
  const sun=await landscape(scene)
+ if(profile.shadows)sun.shadow.mapSize.setScalar(profile.shadows)
  const probe=harbourProbe(renderer,scene)
- const effects=tyreEffects(scene),film=makeLens(renderer)
+ const effects=tyreEffects(scene),film=makeLens(renderer,profile.samples)
  const garage:ReturnType<typeof makeCar>[]=[]
  function loadModel(i:number){
   if(garage[i])return garage[i]
@@ -82,7 +84,7 @@ async function start(){
  const perf=document.createElement('output')
  perf.style.cssText='position:fixed;left:3%;top:24%;background:#09111dc9;padding:5px 9px;color:white;z-index:20;font:600 12px monospace'
  perf.hidden=true;perf.textContent='FPS  /  Start driving';document.body.append(perf)
- let scale=1,frames=0,windowMs=0,fast=0
+ let scale=profile.scale,frames=0,windowMs=0,fast=0
  function sampleFrame(ms:number){
   if(ms<=0||ms>500)return
   frames++;windowMs+=ms
@@ -90,9 +92,11 @@ async function start(){
   const fps=1000*frames/windowMs
   perf.textContent=Math.round(fps)+' FPS  /  '+Math.round(scale*100)+'% 3D'
   // Drop quickly on sustained overload, restore slowly to avoid resolution oscillation.
+  if(profile.adaptive){
   fast=fps>57?fast+1:0
   if(fps<49)scale=Math.max(.65,scale-(fps<34?.2:.1))
   else if(fast>=5){scale=Math.min(1,scale+.05);fast=0}
+  }
   windowMs=frames=0
  }
  const keys=new Set<string>(),overlay=el('overlay')

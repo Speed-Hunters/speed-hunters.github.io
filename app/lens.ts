@@ -1,9 +1,9 @@
 import * as T from 'three'
 
 // Keep highlights linear until after lens glare has been composited.
-export function makeLens(renderer:T.WebGLRenderer){
- const hdr=new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType,samples:2})
- const bloom=()=>new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false})
+export function makeLens(renderer:T.WebGLRenderer,samples:number){
+ const hdr=new T.WebGLRenderTarget(2,2,{type:renderer.extensions.has("EXT_color_buffer_float")?T.HalfFloatType:T.UnsignedByteType,samples})
+ const bloom=()=>new T.WebGLRenderTarget(1,1,{type:hdr.texture.type,depthBuffer:false})
  const small=bloom(),temp=bloom()
  const camera=new T.OrthographicCamera(-1,1,1,-1,0,2)
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial())
