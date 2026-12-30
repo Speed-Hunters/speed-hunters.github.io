@@ -119,14 +119,7 @@ async function start(profile:Profile){
  let paused=false,previous=performance.now(),acc=0,started=false,dirty=true,wrong=0,tap=false
  window.addEventListener("resize",()=>dirty=true)
  choose(Number.isInteger(initial)&&fleet[initial]?initial:0)
- const statusEl=el('screenStatus')
- let statusTimer=0
- const showNotice=(msg:string)=>{
-  statusEl.textContent=msg
-  clearTimeout(statusTimer)
-  statusTimer=window.setTimeout(()=>statusEl.textContent='',4000)
- }
- const pad=bindTouch(press,showNotice)
+ const pad=bindTouch(press)
  function pause(value:boolean){
   pad.clear()
   const pauseBtn=el('pause')
@@ -177,7 +170,7 @@ async function start(profile:Profile){
    if(!countdown)countdown=now+3200
    const remaining=Math.ceil((countdown-now)/1000)
    if(remaining>0){
-    const hint=touchMode?(pad.gyroActive()?'Tilt to steer • Tap brake to drift / Hold to reverse • Tap boost':'Tap left / right to steer • Tap brake to drift / Hold to reverse • Tap boost'):'Auto acceleration • A D steer / S brake'
+    const hint=touchMode?'Tap left / right to steer • Tap brake to drift / Hold to reverse • Tap boost':'Auto acceleration • A D steer / S brake'
     overlay.innerHTML=Math.min(3,remaining)+'<small>'+hint+'</small>'
     if(!dirty&&!reef)return
    }else{started=true;overlay.innerHTML=''}

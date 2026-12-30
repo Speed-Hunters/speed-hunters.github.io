@@ -149,17 +149,11 @@ body.setup{overflow:auto;background:#060910}
 @media(max-width:440px){.mast label{display:none}#quality{font-size:11px;padding:6px}}
 .keyboardHint{color:inherit}
 #pad,.touch .keyboardHint{display:none}
-#steerChoice:not([hidden]){display:flex;gap:8px}
-#steerChoice button{display:flex;align-items:center;gap:6px;padding:8px 13px;border:1px solid #ffffff45;background:#111b28;color:#d6e2f0;font:800 11px Arial;letter-spacing:1.2px;border-radius:6px}
-#steerChoice button svg{width:17px;height:17px;flex-shrink:0}
-#steerChoice button span{color:inherit}
-#steerChoice button[aria-pressed=true]{border-color:#ffdc25;color:#ffdc25;background:#ffdc2520}
 .touch #menu{padding-left:max(4vw,env(safe-area-inset-left));padding-right:max(4vw,env(safe-area-inset-right))}
 .touch:not(.setup){touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 .touch:not(.setup)>:not(#pad):not(#audio):not(#screenStatus):not(#overlay){pointer-events:none}
 .touch:not(.setup) #pad{display:block;position:fixed;inset:0;pointer-events:none;z-index:8;--bottom:max(18px,env(safe-area-inset-bottom));--size:clamp(66px,min(12vw,21vh),94px)}
 #tapSteer{position:fixed;inset:0;pointer-events:none;z-index:1}
-.gyro #tapSteer{display:none}
 #tapLeft,#tapRight{position:absolute;top:0;bottom:0;width:50%;pointer-events:auto;touch-action:none;display:flex;align-items:center;color:#ffffff42;transition:background .1s,color .1s}
 #tapLeft{left:0;justify-content:flex-start;padding-left:max(2.4vw,env(safe-area-inset-left))}
 #tapRight{right:0;justify-content:flex-end;padding-right:max(2.4vw,env(safe-area-inset-right))}
@@ -171,7 +165,6 @@ body.setup{overflow:auto;background:#060910}
 #tools button{height:38px;width:42px;border-radius:6px;transform:skewX(-10deg)}
 #tools button svg{transform:skewX(10deg)}
 #tools button svg,.touch:not(.setup) #audio svg{width:20px;height:20px;display:block}
-#gyroBtn.active{border-color:#ffdc25;color:#ffdc25;background:linear-gradient(155deg,#ffdc2533,#1a1c10e0);box-shadow:0 0 16px #ffdc2555,inset 0 1px 0 #ffdc2555}
 #brakeBtn,#boostBtn{position:absolute;bottom:var(--bottom);z-index:3;width:var(--size);height:var(--size);border-radius:50%;border-width:2.2px}
 #brakeBtn{left:max(3vw,env(safe-area-inset-left));border-color:#ff6549;color:#ff8672;background:radial-gradient(circle at 32% 28%,#341723e8,#0b1322ef);box-shadow:0 8px 24px #0009,0 0 0 4px #07101ecc,inset 0 1px 1px #ffffff33}
 #boostBtn{right:max(3vw,env(safe-area-inset-right));border-color:#35e8ff;color:#5ef2ff;background:radial-gradient(circle at 32% 28%,#123146e8,#091322ef);box-shadow:0 8px 24px #0009,0 0 0 4px #07101ecc,inset 0 1px 1px #ffffff33}

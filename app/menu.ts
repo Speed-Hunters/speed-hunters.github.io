@@ -1,5 +1,5 @@
 import './screen'
-import {touchMode,gyroAvailable,getSteerMode,setSteerMode,requestGyroPermission,type SteerMode} from './touch'
+import {touchMode} from './touch'
 import {settings} from './quality'
 import * as T from 'three'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
@@ -8,25 +8,7 @@ import {fleet} from './specs'
 import {makeCar} from './car'
 
 const el=(id:string)=>document.getElementById(id)!
-if(touchMode){
- const guidance=el('guidance')
- const choice=el('steerChoice')
- if(gyroAvailable){
-  guidance.hidden=true
-  choice.hidden=false
-  const buttons=Array.from(choice.querySelectorAll<HTMLButtonElement>('button[data-steer]'))
-  const syncSteer=(mode:SteerMode)=>buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.steer===mode)))
-  syncSteer(getSteerMode())
-  for(const btn of buttons)btn.onclick=async()=>{
-   const mode=btn.dataset.steer as SteerMode
-   if(mode==='gyro'){
-    const ok=await requestGyroPermission()
-    if(ok){setSteerMode('gyro');syncSteer('gyro')}
-    else{setSteerMode('tap');syncSteer('tap');guidance.hidden=false;guidance.textContent='Motion permission denied • Using tap steering'}
-   }else{setSteerMode('tap');syncSteer('tap')}
-  }
- }else guidance.textContent='Tap left / right to steer • Tap brake to drift'
-}
+if(touchMode)el('guidance').textContent='Tap left / right to steer • Tap brake to drift • Tap boost'
 const query=new URLSearchParams(location.search)
 let track=Math.max(0,routes.findIndex(r=>r.key===query.get('map')))
 let car=fleet.findIndex((_,i)=>i===Number(query.get('car')))
@@ -122,10 +104,6 @@ choose(car);selectMap(track)
 async function launch(){
  if(loading)return
  loading=true
- if(touchMode&&gyroAvailable&&getSteerMode()==='gyro'){
-  const ok=await requestGyroPermission()
-  if(!ok)setSteerMode('tap')
- }
  const url=new URL(location.href)
  url.searchParams.set('map',routes[track].key)
  url.searchParams.set('car',String(car))
