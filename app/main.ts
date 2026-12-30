@@ -13,10 +13,10 @@ import {landscape} from './world'
 import {makeCar} from './car'
 import {fleet} from './specs'
 const el=(id:string)=>document.getElementById(id)!
-const pauseSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>'
-const playSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5L19 12L7 19Z" fill="currentColor"/></svg>'
-const soundOnSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5H8L13 5V19L8 14.5H4Z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
-const soundOffSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5H8L13 5V19L8 14.5H4Z" fill="currentColor"/><path d="M16.5 9.5L21 14M21 9.5L16.5 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
+const pauseSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.4" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4" fill="currentColor"/></svg>'
+const playSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.2c0-.9 1-1.4 1.8-.9l10.2 6.8c.7.4.7 1.4 0 1.8L9.3 19.7c-.8.5-1.8 0-1.8-.9V5.2Z" fill="currentColor"/></svg>'
+const soundOnSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.8L13.2 4.6v14.8l-5.4-4.6H4a1 1 0 0 1-1-1v-3.6a1 1 0 0 1 1-1Z" fill="currentColor"/><path d="M16.2 8.4a5.2 5.2 0 0 1 0 7.2M18.8 5.8a8.8 8.8 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+const soundOffSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.8L13.2 4.6v14.8l-5.4-4.6H4a1 1 0 0 1-1-1v-3.6a1 1 0 0 1 1-1Z" fill="currentColor" opacity=".8"/><path d="M16.4 9.4l4.6 5.2M21 9.4l-4.6 5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
 async function start(profile:Profile){
  await R.init()
  let fx:ReturnType<typeof motor>|undefined,muted=false
@@ -177,7 +177,7 @@ async function start(profile:Profile){
    if(!countdown)countdown=now+3200
    const remaining=Math.ceil((countdown-now)/1000)
    if(remaining>0){
-    const hint=touchMode?(pad.gyroActive()?'Tilt to steer • Tap brake to drift / Hold to reverse':'Tap left / right to steer • Tap brake to drift / Hold to reverse'):'Auto acceleration • A D steer / S brake'
+    const hint=touchMode?(pad.gyroActive()?'Tilt to steer • Tap brake to drift / Hold to reverse • Tap boost':'Tap left / right to steer • Tap brake to drift / Hold to reverse • Tap boost'):'Auto acceleration • A D steer / S brake'
     overlay.innerHTML=Math.min(3,remaining)+'<small>'+hint+'</small>'
     if(!dirty&&!reef)return
    }else{started=true;overlay.innerHTML=''}
@@ -189,8 +189,8 @@ async function start(profile:Profile){
    const kbTurn=held('KeyA','ArrowLeft')-held('KeyD','ArrowRight')
    const touchTurn=touchMode?pad.steer():0
    const turn=Math.max(-1,Math.min(1,kbTurn||touchTurn))
+   if(touchMode)pad.update(dt,started,state.speed,turn,state.drift,state.slip,state.falling||stats.down>0||stats.stun>0)
    const nitro=!!held('ShiftLeft','ShiftRight')||(touchMode&&pad.boostHeld())
-   if(touchMode)pad.update(dt,started,state.speed,turn,state.drift,state.slip,state.falling||stats.down>0||stats.stun>0||nitro)
    const brakeCtrl=touchMode?pad.brakeControl():{gas:1,slide:false}
    const gas=held('KeyS','ArrowDown')||brakeCtrl.gas<0?-1:1
    const slide=!!held('Space')||brakeCtrl.slide

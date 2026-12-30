@@ -25,7 +25,7 @@ export async function requestGyroPermission():Promise<boolean>{
 
 export function bindTouch(action:(code:string)=>void,onNotice?:(msg:string)=>void){
  const tapPointers=new Map<number,'left'|'right'>()
- const boostPointers=new Set<number>()
+ let boostPressed=false,tapBoost=false
  let brakePointer:number|null=null
  let brakeDownAt=0,wasDriftingOnDown=false,longPressBraking=false
  let tapDrift=false,driftEngaged=false,driftAge=0,straightTime=0,raceStarted=false
@@ -45,14 +45,16 @@ export function bindTouch(action:(code:string)=>void,onNotice?:(msg:string)=>voi
   }
   tapLeft?.classList.toggle('pressed',left)
   tapRight?.classList.toggle('pressed',right)
-  boostBtn?.classList.toggle('pressed',boostPointers.size>0)
+  boostBtn?.classList.toggle('pressed',boostPressed)
+  boostBtn?.classList.toggle('active',tapBoost)
+  boostBtn?.setAttribute('aria-pressed',String(tapBoost))
   brakeBtn?.classList.toggle('pressed',brakePointer!==null)
   brakeBtn?.classList.toggle('drifting',tapDrift&&!longPressBraking)
   brakeBtn?.classList.toggle('braking',longPressBraking)
  }
 
  function clear(){
-  tapPointers.clear();boostPointers.clear()
+  tapPointers.clear();boostPressed=false;tapBoost=false
   brakePointer=null;longPressBraking=false;tapDrift=false
   driftEngaged=false;driftAge=0;straightTime=0
   syncVisuals()
@@ -67,9 +69,10 @@ export function bindTouch(action:(code:string)=>void,onNotice?:(msg:string)=>voi
   if(beta>90)beta=180-beta
   else if(beta<-90)beta=-180-beta
   const raw=dir*beta
-  const mag=Math.max(0,Math.abs(raw)-3)/25
-  const target=Math.sign(raw)*Math.min(1,mag)
-  gyroTurnValue+=(target-gyroTurnValue)*.35
+  // High-sensitivity steering: 1 deg deadzone, full lock at 12 deg tilt, responsive curve.
+  const mag=Math.min(1,Math.max(0,Math.abs(raw)-1)/11)
+  const target=Math.sign(raw)*(mag>0?Math.pow(mag,.78):0)
+  gyroTurnValue+=(target-gyroTurnValue)*.75
  }
 
  function setGyro(enabled:boolean){
@@ -145,6 +148,7 @@ export function bindTouch(action:(code:string)=>void,onNotice?:(msg:string)=>voi
     brakePointer=null
     if(!longPressBraking&&e.type==='pointerup'&&raceStarted){
      tapDrift=!wasDriftingOnDown
+     if(tapDrift)tapBoost=false
      driftEngaged=false;driftAge=0;straightTime=0
     }
     longPressBraking=false
@@ -156,12 +160,16 @@ export function bindTouch(action:(code:string)=>void,onNotice?:(msg:string)=>voi
    boostBtn.onpointerdown=e=>{
     e.preventDefault();e.stopPropagation()
     boostBtn.setPointerCapture(e.pointerId)
-    boostPointers.add(e.pointerId)
+    boostPressed=true
+    if(raceStarted){
+     tapBoost=!tapBoost
+     if(tapBoost)tapDrift=false
+    }
     syncVisuals()
     action('ShiftLeft')
    }
-   boostBtn.onlostpointercapture=boostBtn.onpointerup=boostBtn.onpointercancel=e=>{
-    boostPointers.delete(e.pointerId);syncVisuals()
+   boostBtn.onlostpointercapture=boostBtn.onpointerup=boostBtn.onpointercancel=()=>{
+    boostPressed=false;syncVisuals()
    }
   }
 
@@ -173,23 +181,26 @@ export function bindTouch(action:(code:string)=>void,onNotice?:(msg:string)=>voi
   document.addEventListener('visibilitychange',clear)
  }
 
- function update(dt:number,started:boolean,speed:number,turn:number,driftAmount:number,slip:number,cancelDrift:boolean){
+ function update(dt:number,started:boolean,speed:number,turn:number,driftAmount:number,slip:number,cancelBoostAndDrift:boolean){
   raceStarted=started
   if(!started){
-   if(tapDrift||longPressBraking){tapDrift=false;longPressBraking=false;syncVisuals()}
+   if(tapDrift||longPressBraking||tapBoost){tapDrift=false;longPressBraking=false;tapBoost=false;syncVisuals()}
    return
   }
   if(brakePointer!==null){
    if(performance.now()-brakeDownAt>=260||speed<8){
-    longPressBraking=true;tapDrift=false
+    longPressBraking=true;tapDrift=false;tapBoost=false
    }
+  }
+  if(cancelBoostAndDrift){
+   tapBoost=false;tapDrift=false
   }
   if(tapDrift){
    driftAge+=dt
    if(driftAmount>.25||Math.abs(slip)>.14)driftEngaged=true
    if(driftEngaged&&Math.abs(turn)<.12)straightTime+=dt
    else straightTime=0
-   if(cancelDrift||speed<8||(driftEngaged&&straightTime>.42)||(!driftEngaged&&driftAge>1.35)){
+   if(speed<8||(driftEngaged&&straightTime>.42)||(!driftEngaged&&driftAge>1.35)){
     tapDrift=false
    }
   }
@@ -208,7 +219,7 @@ export function bindTouch(action:(code:string)=>void,onNotice?:(msg:string)=>voi
    }
    return left-right
   },
-  boostHeld:()=>boostPointers.size>0,
+  boostHeld:()=>tapBoost,
   brakeControl:()=>longPressBraking?{gas:-1,slide:false}:tapDrift?{gas:1,slide:true}:{gas:1,slide:false}
  }
 }
