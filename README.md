@@ -29,7 +29,7 @@ Select a car and click a map in Race Setup. Drag the car to rotate the preview. 
 - Red Mesa crosses a desert wind farm with a long bypass.
 - Pine Vale winds through wooded hills and tight bends.
 - Nova City runs under streetlights between high-rises.
-- Skyfall is a 4.08 km airborne circuit with three ramps and no edge barriers. Falling returns you to the track with three seconds of protection.
+- Skyfall is a 4.08 km airborne circuit with three ramps and continuous 1.4 m guardrails. Jumping over a rail and falling returns you to the track with three seconds of protection.
 
 ## Touch controls
 

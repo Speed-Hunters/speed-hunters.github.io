@@ -3,7 +3,7 @@ import {skyCourse} from './sky'
 import {desert,forest,night,daylight,ambient,route,tunnelStart,tunnelEnd} from './routes'
 import {promenade} from './trees'
 import {expressways} from './roads'
-import {opening,cuts} from './drive'
+import {opening,cuts,railHeight} from './drive'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import * as T from 'three'
 import {N,track,side} from './drive'
@@ -90,7 +90,12 @@ export async function landscape(scene:T.Scene){
    const span=a.distanceTo(b)+.06
    if(skyway){
     prop(cube,mid.clone().setY(-.49),.4,.95,span,0x283752,yaw)
-    prop(light,mid.clone().setY(-.08),.43,.2,span,i%6<4?0x19d7ef:0xffaf29,yaw)
+    prop(cube,mid.clone().setY(.18),.4,.36,span,0x364556,yaw)
+    prop(cube,a.clone().setY(railHeight/2),.31,railHeight,.22,0x344352,yaw)
+    prop(cube,mid.clone().setY(.68),.37,.23,span,0x93a7ba,yaw)
+    prop(cube,mid.clone().setY(railHeight-.1),.4,.2,span,0x273441,yaw)
+    prop(light,mid.clone().addScaledVector(normals[i],-s*.2).setY(railHeight-.1),.025,.067,span,0x21deff,yaw)
+    prop(light,a.clone().addScaledVector(normals[i],-s*.16).setY(.99),.036,.19,.15,0xffae19,yaw)
     continue
    }
    prop(stone,mid.clone().setY(-.95),.55,3.8,span,0xd3d1cd,yaw)

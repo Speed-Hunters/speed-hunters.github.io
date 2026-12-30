@@ -23,15 +23,19 @@ export const ramps=[{i:nearest(0,-158),lane:-2},{i:nearest(route.jump[0],route.j
  const normal=side(i),dir=new V(normal.z,0,-normal.x)
  return {i,lane,normal,dir,base:track[i].clone().addScaledVector(normal,lane)}
 })
+export const railHeight=1.4
 export const dt=1/120
 export function createPhysics(){
  const world=new R.World({x:0,y:-9.81,z:0})
  world.timestep=dt
- if(!skyway)for(const s of [-1,1])for(let i=0;i<N;i++){
+ for(const s of [-1,1])for(let i=0;i<N;i++){
   if(opening(i,s))continue
   const a=track[i].clone().addScaledVector(side(i),s*12.6),b=track[i+1].clone().addScaledVector(side(i+1),s*12.6)
   const mid=a.clone().lerp(b,.5),rot=new Quaternion().setFromAxisAngle(new V(0,1,0),Math.atan2(b.x-a.x,b.z-a.z))
-  world.createCollider(R.ColliderDesc.cuboid(.1,10,a.distanceTo(b)/2+.025).setRotation(rot).setTranslation(mid.x,.55,mid.z).setFriction(.05))
+  const barrier=skyway
+   ? R.ColliderDesc.cuboid(.2,railHeight/2,a.distanceTo(b)/2+.03).setTranslation(mid.x,railHeight/2,mid.z)
+   : R.ColliderDesc.cuboid(.1,10,a.distanceTo(b)/2+.025).setTranslation(mid.x,.55,mid.z)
+  world.createCollider(barrier.setRotation(rot).setFriction(.05))
  }
  for(const c of cuts){
   const rotation=new Quaternion().setFromAxisAngle(new V(0,1,0),Math.atan2(-c.normal.z,c.normal.x))
