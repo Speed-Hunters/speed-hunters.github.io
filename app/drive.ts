@@ -1,7 +1,7 @@
 import {fleet} from './specs'
 import R from '@dimforge/rapier3d-compat'
 import {Vector3 as V,Quaternion} from 'three'
-import {route} from './routes'
+import {route,skyway} from './routes'
 export const curve=route.curve
 export const length=curve.getLength(),N=800,track=curve.getSpacedPoints(N)
 export const side=(i:number)=>curve.getTangentAt(i/N).applyAxisAngle(new V(0,1,0),-Math.PI/2)
@@ -27,7 +27,7 @@ export const dt=1/120
 export function createPhysics(){
  const world=new R.World({x:0,y:-9.81,z:0})
  world.timestep=dt
- for(const s of [-1,1])for(let i=0;i<N;i++){
+ if(!skyway)for(const s of [-1,1])for(let i=0;i<N;i++){
   if(opening(i,s))continue
   const a=track[i].clone().addScaledVector(side(i),s*12.6),b=track[i+1].clone().addScaledVector(side(i+1),s*12.6)
   const mid=a.clone().lerp(b,.5),rot=new Quaternion().setFromAxisAngle(new V(0,1,0),Math.atan2(b.x-a.x,b.z-a.z))
@@ -40,7 +40,16 @@ export function createPhysics(){
    world.createCollider(R.ColliderDesc.cuboid(.15,.62,(c.span-122)/2).setRotation(rotation).setTranslation(p.x,.55,p.z))
   }
  }
- world.createCollider(R.ColliderDesc.cuboid(1800,.5,1800).setTranslation(0,-.5,0))
+ if(skyway){
+  // Match the rendered ribbon, including the join across the finish line.
+  const vertices:number[]=[],faces:number[]=[]
+  for(let i=0;i<N;i++){
+   for(const sign of [-1,1])vertices.push(...track[i].clone().addScaledVector(side(i),sign*12.8).toArray())
+   const a=2*i,b=2*((i+1)%N)
+   faces.push(a,a+1,b,b,a+1,b+1)
+  }
+  world.createCollider(R.ColliderDesc.trimesh(new Float32Array(vertices),new Uint32Array(faces)))
+ }else world.createCollider(R.ColliderDesc.cuboid(1800,.5,1800).setTranslation(0,-.5,0))
  const body=world.createRigidBody(R.RigidBodyDesc.dynamic().enabledRotations(false,true,false).setAngularDamping(1.2).setCcdEnabled(true))
  world.createCollider(R.ColliderDesc.cuboid(.96,.29,2.12).setMass(1150).setFriction(.15),body)
  const car=world.createVehicleController(body)
@@ -55,7 +64,7 @@ export function createPhysics(){
   car.setWheelFrictionSlip(i,4)
  }
  let spec=fleet[0]
- const state={cut:-1,air:false,pitch:0,progress:0,speed:0,steer:0,index:0,off:false,braking:false,drift:0,slip:0}
+ const state={falling:false,rejoins:0,cut:-1,air:false,pitch:0,progress:0,speed:0,steer:0,index:0,off:false,braking:false,drift:0,slip:0}
  let driftSide=0,steering=0,reverseDelay=0,launch=0
  function reset(i=0){
   const p=track[i],t=curve.getTangentAt(i/N)
@@ -64,12 +73,25 @@ export function createPhysics(){
   body.setLinvel(new V(),true)
   body.setAngvel(new V(),true)
   driftSide=steering=reverseDelay=launch=0
-  Object.assign(state,{air:false,cut:-1,pitch:0,progress:i,speed:0,steer:0,index:i,off:false,drift:0,slip:0,braking:false})
+  Object.assign(state,{falling:false,air:false,cut:-1,pitch:0,progress:i,speed:0,steer:0,index:i,off:false,drift:0,slip:0,braking:false})
  }
  reset()
  world.step()
  function step(input:number,turn:number,slide:boolean,boost=false,assistBrake=0,level=1){
   const p=body.translation(),v=body.linvel(),q=body.rotation()
+  if(skyway&&(state.falling||p.y<-.25)){
+   // Freeze course progress once the car leaves the deck. Never jump to another bend.
+   state.falling=true;state.air=true;state.drift=0
+   state.pitch=Math.max(-.85,state.pitch-dt*.82)
+   if(p.y < -7){
+    reset(state.index)
+    const axis=side(state.index)
+    body.setLinvel({x:axis.z*21,y:0,z:-axis.x*21},true)
+    state.rejoins++
+   }
+   world.step()
+   return
+  }
   let dist=Infinity
   for(let i=0;i<N;i++){
    const d=(p.x-track[i].x)**2+(p.z-track[i].z)**2

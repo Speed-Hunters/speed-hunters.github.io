@@ -1,4 +1,4 @@
-import {desert,forest,night} from './routes'
+import {desert,forest,night,skyway} from './routes'
 import {grove} from './trees'
 import * as T from 'three'
 import {cuts,ramps,track,side} from './drive'
@@ -51,7 +51,7 @@ export function expressways(scene:T.Scene,grit:T.Texture,cliff:T.Texture){
   sign(group,'JUMP','#ffbe24',r.lane>0?7.5:-8,-5)
  }
  // The far side runs past a wooded ridge and rock outcrops.
- if(night)return
+ if(night||skyway)return
  let seed=3809
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
  const count=desert?760:1380

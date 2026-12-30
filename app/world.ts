@@ -1,3 +1,5 @@
+import {skyway} from './routes'
+import {skyCourse} from './sky'
 import {desert,forest,night,daylight,ambient,route,tunnelStart,tunnelEnd} from './routes'
 import {promenade} from './trees'
 import {expressways} from './roads'
@@ -30,7 +32,7 @@ export async function landscape(scene:T.Scene){
  sun.shadow.normalBias=.024;sun.shadow.bias=-.00025
  scene.add(sun,sun.target)
  const meadow=new T.Mesh(new T.PlaneGeometry(3200,3200),new T.MeshStandardMaterial({color:forest?0x455431:desert?0xb38056:night?0x1b2231:0x294554,metalness:.06,roughness:.86}))
- meadow.rotation.x=-Math.PI/2;meadow.position.y=desert||forest?-.33:-2.4;meadow.receiveShadow=true;scene.add(meadow)
+ meadow.rotation.x=-Math.PI/2;meadow.position.y=desert||forest?-.33:-2.4;meadow.receiveShadow=true;if(!skyway)scene.add(meadow)
  // Build continuous indexed track ribbons with repeating road grain.
  const normals=track.map((_,i)=>side(i))
  function strip(l:number,r:number,y:number,col:number,kind=''){
@@ -86,6 +88,11 @@ export async function landscape(scene:T.Scene){
    const a=track[i].clone().addScaledVector(normals[i],s*12.6),b=track[i+1].clone().addScaledVector(normals[i+1],s*12.6)
    const mid=a.clone().lerp(b,.5),yaw=Math.atan2(b.x-a.x,b.z-a.z)
    const span=a.distanceTo(b)+.06
+   if(skyway){
+    prop(cube,mid.clone().setY(-.49),.4,.95,span,0x283752,yaw)
+    prop(light,mid.clone().setY(-.08),.43,.2,span,i%6<4?0x19d7ef:0xffaf29,yaw)
+    continue
+   }
    prop(stone,mid.clone().setY(-.95),.55,3.8,span,0xd3d1cd,yaw)
    prop(cube,mid.clone().setY(1.17),.15,.11,span,0x717981,yaw)
    prop(cube,a.clone().setY(1.04),.12,.33,.13,0x555f68,yaw)
@@ -197,7 +204,7 @@ export async function landscape(scene:T.Scene){
    }
   }
  })
- if(!desert&&!forest)for(let i=0;i<(night?670:360);i++){
+ if(!skyway&&!desert&&!forest)for(let i=0;i<(night?670:360);i++){
   const x=night?rand()*1390-245:rand()*850-310,z=night?rand()*1350-780:rand()*850-470,w=15+rand()*28,d=18+rand()*18
   if(cuts.some(c=>Math.abs(c.project({x,z}).lane)<54&&c.project({x,z}).t>0&&c.project({x,z}).t<1)||Math.hypot(x-63,z+97)<56||track.some(p=>(x-p.x)**2+(z-p.z)**2<(42+w*.5)**2)||!night&&z<0&&Math.abs(x+z*.19)<55-z*.15)continue
   const h=22+rand()**2*132
@@ -246,7 +253,7 @@ export async function landscape(scene:T.Scene){
  }
  // Graphic banners and trackside LED boards.
  const panels=desert?['RED MESA','SALT FLATS','GULCH']:forest?['PINE VALE','NORTH PASS','LAKE ROAD']:night?['NOVA CITY','DOWNTOWN','MIDTOWN']:['PORT  SOL','MARINA','BAY  ROAD']
- panels.forEach((name,index)=>{
+ if(!skyway)panels.forEach((name,index)=>{
   const tex=texture(1024,192,c=>{
    c.fillStyle=night?'#411c67':desert?'#84432d':'#175745';c.fillRect(0,0,1024,192)
    c.fillStyle=['#f4f4ef','#f4f4ef','#f4f4ef'][index]
@@ -267,7 +274,7 @@ export async function landscape(scene:T.Scene){
   }
  })
  // Layered, ridged backdrop beyond the outer expressway.
- for(let band=0;band<1;band++){
+ for(let band=0;!skyway&&band<1;band++){
   const geo=new T.PlaneGeometry(3400,320,620,42)
   const pos=geo.attributes.position
   for(let i=0;i<pos.count;i++){
@@ -332,6 +339,7 @@ export async function landscape(scene:T.Scene){
  const cliff=await new T.TextureLoader().loadAsync("/cliff.jpg")
  cliff.colorSpace=T.SRGBColorSpace;cliff.wrapS=cliff.wrapT=T.RepeatWrapping;cliff.repeat.set(5,3)
  if(route.key==='coast')promenade(scene)
+ if(skyway)skyCourse(scene)
  expressways(scene,grit,cliff)
  if(desert){
   const stone=new T.MeshStandardMaterial({map:cliff,color:0xeb995c,roughness:1})

@@ -1,6 +1,6 @@
 # Speed Hunters — Circuit Series
 
-Race seven rivals over two laps of any of four circuits. A short grid run leads to the timing stripe. Race time includes the grid run. Finish first to win. Your best race time for each circuit is stored locally in this browser.
+Race seven rivals over two laps of any of five circuits. A short grid run leads to the timing stripe. Race time includes the grid run. Finish first to win. Your best race time for each circuit is stored locally in this browser.
 
 ## Run
 
@@ -29,6 +29,11 @@ Select a car and click a map in Race Setup. Drag the car to rotate the preview. 
 - Red Mesa crosses a desert wind farm with a long bypass.
 - Pine Vale winds through wooded hills and tight bends.
 - Nova City runs under streetlights between high-rises.
+- Skyfall is a 4.08 km airborne circuit with three ramps and no edge barriers. Falling returns you to the track with three seconds of protection.
+
+## Touch controls
+
+Touchscreens show steering arrows on the left and Gas, Brake, Drift and Boost on the right. Hold buttons together to steer while accelerating. Boost supplies its own throttle. Pause, Reset and Menu are at the top. Landscape orientation is recommended. Add ?controls=touch to the site URL to test the controls on desktop.
 
 ## Port Sol Coast
 

@@ -89,7 +89,13 @@ export function race(physics:Physics){
     turn=Math.max(-1,Math.min(1,turn*(1-.17*Math.abs(correction))+correction*(turn?.27:1)))
    }
   }
+  const rejoins=state.rejoins
   if(!stats.down)physics.step(gas,turn,slide,stats.boost,assist,stats.level)
+  if(state.falling){endDrift(true);stats.boost=false;burst=0}
+  if(state.rejoins!==rejoins){
+   stats.shield=3;stats.damage=stats.stun=0
+   stats.feed='BACK ON TRACK';stats.feedTime=1.4
+  }
   const p=body.translation(),i=state.index,velocity=body.linvel()
   const axis=axes[i],forward=new V(axis.z,0,-axis.x)
   const unwrapped=state.progress
@@ -199,6 +205,7 @@ export function race(physics:Physics){
   // Cooldowns gate scoring and armor only. Every solid vehicle still resolves contact.
   for(const r of field){
    if(!r.active||r.wreck||r.done)continue
+   if(state.falling)continue
    const impact=contact(player,r)
    if(!impact)continue
    const normal=new V(Math.cos(r.yaw),0,-Math.sin(r.yaw))

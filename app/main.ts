@@ -1,3 +1,4 @@
+import {bindTouch,touchMode} from './touch'
 import type {Profile} from './quality'
 import {route,night,ambient,daylight,tunnelStart,tunnelEnd} from './routes'
 import {makeLens} from './lens'
@@ -19,9 +20,10 @@ async function start(profile:Profile){
   muted=!muted
   if(muted)fx?.quiet()
   else {fx??=motor();fx.resume()}
-  el('audio').textContent=muted?'M   /   MUTED':'M   /   SOUND ON'
+  el('audio').textContent=(touchMode?'':'M / ')+(muted?'MUTED':'SOUND ON')
  }
  el('audio').onclick=toggleAudio
+ if(touchMode)el('audio').textContent='Sound on'
  const physics=createPhysics(),{car,state,body,reset}=physics
  let event=race(physics)
  const renderer=new T.WebGLRenderer({antialias:false})
@@ -103,33 +105,36 @@ async function start(profile:Profile){
  let paused=false,previous=performance.now(),acc=0,started=false,dirty=true,wrong=0,tap=false
  window.addEventListener("resize",()=>dirty=true)
  choose(Number.isInteger(initial)&&fleet[initial]?initial:0)
+ const pad=bindTouch(press)
  function pause(value:boolean){
+  pad.clear()
+  el('pause').textContent=value?'Resume':'Pause'
+  document.body.classList.toggle('paused',value)
   fx?.quiet();paused=value;keys.clear();tap=false
-  overlay.innerHTML=value?'PAUSED<small>Esc to resume &nbsp; • &nbsp; Enter for menu</small>':''
+  overlay.innerHTML=value?'PAUSED<small>'+(touchMode?'Tap Resume to continue':'Esc to resume • Enter for menu')+'</small>':''
  }
  pause(false)
+ function press(code:string){
+  if(code==='Enter'){location.reload();return}
+  if(event.stats.done)return
+  if(code==='KeyF'){perf.hidden=!perf.hidden;return}
+  if(code==='KeyH'){document.body.classList.toggle('clean');return}
+  if(code==='KeyM'){toggleAudio();return}
+  if(!muted&&['KeyW','ArrowUp','KeyB','ShiftLeft','Escape'].includes(code)){fx??=motor();fx.resume()}
+  if(code==='Escape'&&started)pause(!paused)
+  if(paused)return
+  if(code==='KeyR'&&started&&!event.stats.down){event.endDrift(true);reset(state.index);camRot.copy(body.rotation());dirty=true}
+  if(code==='KeyB')tap=true
+ }
  window.addEventListener('keydown',e=>{
   if(e.code==='Space')e.preventDefault()
   if(e.repeat)return
-  if(e.code==='KeyF'){perf.hidden=!perf.hidden;return}
-  if(e.code==='KeyH'){document.body.classList.toggle('clean');return}
-  if(e.code==='KeyM'){toggleAudio();return}
-  if(!muted&&['KeyW','ArrowUp','KeyB','Escape'].includes(e.code)){fx??=motor();fx.resume()}
-  if(e.code==='Enter'){
-   location.reload();return
-  }
-  if(event.stats.done)return
-  if(e.code==='Escape'&&started)pause(!paused)
-  if(paused)return
-
-  keys.add(e.code)
-  if(e.code==='KeyR'&&!event.stats.down){event.endDrift(true);reset(state.index);camRot.copy(body.rotation());dirty=true}
-  if(e.code==='KeyB')tap=true
-
+  press(e.code)
+  if(!paused)keys.add(e.code)
  })
  window.addEventListener('keyup',e=>keys.delete(e.code))
  window.addEventListener('blur',()=>{if(started&&!event.stats.done)pause(true)})
- const held=(...codes:string[])=>Number(codes.some(code=>keys.has(code)))
+ const held=(...codes:string[])=>Number(codes.some(code=>keys.has(code)||pad.held(code)))
  const format=(seconds:number)=>Math.floor(seconds/60)+':'+(seconds%60).toFixed(3).padStart(6,'0')
  let best=Infinity
  try{best=Number(localStorage[bestKey]??localStorage[legacyKey])||Infinity}catch{}
@@ -145,7 +150,7 @@ async function start(profile:Profile){
    if(dirty)countdown=now+3200
    const remaining=Math.ceil((countdown-now)/1000)
    if(remaining>0){
-    overlay.innerHTML=Math.min(3,remaining)+'<small>Hold W to accelerate</small>'
+    overlay.innerHTML=Math.min(3,remaining)+'<small>Hold '+(touchMode?'GAS':'W')+' to accelerate</small>'
     if(!dirty)return
    }else{started=true;overlay.innerHTML=''}
   }else if(!dirty)sampleFrame(interval)
@@ -154,7 +159,7 @@ async function start(profile:Profile){
   if(started)acc+=elapsed
   while(acc>=dt&&!stats.done){
    const gas=held('KeyS','ArrowDown')?-1:held('KeyW','ArrowUp')
-   event.tick(gas,held('KeyA','ArrowLeft')-held('KeyD','ArrowRight'),keys.has('Space'),!!held('ShiftLeft','ShiftRight'),tap)
+   event.tick(gas,held('KeyA','ArrowLeft')-held('KeyD','ArrowRight'),!!held('Space'),!!held('ShiftLeft','ShiftRight'),tap)
    tap=false
    wrong=stats.wrong?wrong+dt:0
    acc-=dt
@@ -187,11 +192,12 @@ async function start(profile:Profile){
   el('charge').style.background=['','#46e8ff','#39ffc2','#ffe128','#ff8925','#ef47ff'][stats.level]
   document.body.classList.toggle('boosting',stats.boost)
   el('boost').textContent='×'+stats.level+(stats.boost?'  BOOST ACTIVE':'  SHIFT BOOST')+'  ∞'
-  el('alert').textContent=stats.down?'WRECKED   /   REJOINING':stats.flash>.28?'TAKEDOWN   ×'+stats.level:state.air?'AIRBORNE':state.cut>=0?'SHORTCUT':wrong>.6?'WRONG WAY':stats.ms>0&&stats.ms<.8?'GO!':''
+  el('alert').textContent=state.falling?'OFF TRACK  /  RESPAWNING':stats.down?'WRECKED   /   REJOINING':stats.flash>.28?'TAKEDOWN   ×'+stats.level:state.air?'AIRBORNE':state.cut>=0?'SHORTCUT':wrong>.6?'WRONG WAY':stats.ms>0&&stats.ms<.8?'GO!':''
   if(stats.done){
+   document.body.classList.add('finished');pad.clear()
    best=Math.min(best,stats.ms)
    try{localStorage[bestKey]=String(best)}catch{}
-   overlay.innerHTML=(stats.place===1?'VICTORY':'FINISH  '+stats.place+' / 8')+'<small>'+format(stats.ms)+'  •  '+stats.kos+' TAKEDOWNS  •  '+stats.losses+' WRECKS  •  '+stats.driftPoints+' DRIFT PTS  •  BEST '+format(best)+'</small><small>Enter for menu</small>'
+   overlay.innerHTML=(stats.place===1?'VICTORY':'FINISH  '+stats.place+' / 8')+'<small>'+format(stats.ms)+'  •  '+stats.kos+' TAKEDOWNS  •  '+stats.losses+' WRECKS  •  '+stats.driftPoints+' DRIFT PTS  •  BEST '+format(best)+'</small><small>'+(touchMode?'Tap Menu to return':'Enter for menu')+'</small>'
   }
   const p=body.translation(),q=body.rotation()
   coupe.position.copy(p);coupe.quaternion.copy(q)
@@ -202,6 +208,7 @@ async function start(profile:Profile){
    coupe.position.y+=Math.sin(Math.PI*t)*2.04
    coupe.rotateY(t*Math.PI*2);coupe.rotateZ(t*Math.PI*2)
   }
+  shadow.visible=!state.falling&&p.y>=0
   shadow.material.opacity=Math.max(.15,1-Math.max(0,p.y-.6)*.22)
   shadow.position.set(p.x,.026,p.z);shadow.rotation.order='YXZ';
   const yaw=Math.atan2(2*q.w*q.y,1-2*q.y*q.y)
@@ -216,6 +223,7 @@ async function start(profile:Profile){
   lift+=((nearby?1:0)-lift)*(1-Math.exp(-elapsed*(nearby?8:3)))
   if(!started)lift=0
   camera.position.set((Math.random()-.5)*stats.shake*.38,1.45+1.26*lift,6.44).applyQuaternion(camRot).add(coupe.position)
+  if(camera.aspect<.95)camera.position.add(new T.Vector3(0,1.3,3).applyQuaternion(camRot))
   camera.lookAt(new T.Vector3(0,.14-.24*lift,-5).applyQuaternion(camRot).add(coupe.position))
   camera.fov+=(52+Math.min(11,Math.abs(state.speed)*.23)+(stats.boost?5+stats.level:0)-camera.fov)*.2;camera.updateProjectionMatrix()
   sun.target.position.copy(p);sun.position.set(-39,31,22).add(coupe.position)
@@ -226,7 +234,7 @@ async function start(profile:Profile){
   el('bars').style.setProperty('--rpm',Math.min(100,(gear===1?10+speed*2.4:55+speed%44))+'%')
   el('timer').textContent=format(stats.ms)
   el('lap').textContent=stats.distance>finish-length?'2 / 2':'1 / 2'
-  if(stats.ms<.66){
+  if(stats.ms<.66&&camera.aspect>=.95){
    const amount=Math.pow(1-stats.ms/.66,2)
    camera.position.lerp(new T.Vector3(-3.08,1.45,5.34).add(new T.Vector3(p.x,0,p.z)),amount)
    camera.lookAt(p.x+.46*amount,1.01*amount+.69*(1-amount),p.z-5+4*amount)
